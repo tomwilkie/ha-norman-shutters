@@ -8,7 +8,7 @@ Always run the following before finishing:
 make all
 ```
 
-This runs lint, format checks, and tests. The Makefile handles venv setup automatically. Fix any errors or failures before considering the task complete.
+This runs lint, format checks, and tests: `ruff check .`, `ruff format --check .` and `pytest`, the same commands CI runs. The Makefile creates the venv with `uv` and installs `requirements_test.txt` automatically, so you need `uv` installed. Fix any errors or failures before considering the task complete.
 
 ## Deploying to Home Assistant
 
