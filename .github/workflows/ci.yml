@@ -4,29 +4,38 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  ci:
-    name: Lint & Test
+  lint:
     runs-on: ubuntu-latest
-
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
-          python-version: "3.14"
+          version: "0.13.13"
+          activate-environment: true
+      - name: Install ruff
+        # Use the ruff pinned in requirements_test.txt, so there is one version to update.
+        run: uv pip install "$(grep -E '^ruff==' requirements_test.txt)"
+      - run: ruff check .
+      - run: ruff format --check .
 
-      - name: Set up venv
-        run: make setup PYTHON_VERSION=python
-
-      - name: Check Python syntax
-        run: .venv/bin/python -m compileall custom_components/norman_shutters -q
-
-      - name: Lint with ruff
-        run: make lint format-check
-
-      - name: Run tests
-        run: make test
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          version: "0.13.13"
+          # renovate: datasource=python-version depName=python
+          python-version: "3.14.10"
+          activate-environment: true
+      - run: uv pip install -r requirements_test.txt
+      - run: pytest
