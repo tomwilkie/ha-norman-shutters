@@ -1,5 +1,5 @@
 # Keep homeassistant and pytest-homeassistant on the same version.
-homeassistant==2026.11.2
+homeassistant==2026.12.0
 pytest-homeassistant==2026.11.2
 pynormanshutters==0.1.4
 ruff==0.17.6
