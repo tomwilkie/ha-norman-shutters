@@ -15,13 +15,6 @@
       "managerFilePatterns": ["/(^|/)custom_components/[^/]+/manifest\\.json$/"],
       "matchStrings": ["\"(?<depName>[A-Za-z0-9._-]+)==(?<currentValue>[^\"]+)\""],
       "datasourceTemplate": "pypi"
-    },
-    {
-      "description": "Git requirements in the integration manifest, pinned to a tag. requirements_test.txt pins the same tags",
-      "customType": "regex",
-      "managerFilePatterns": ["/(^|/)custom_components/[^/]+/manifest\\.json$/"],
-      "matchStrings": ["\"(?<depName>[A-Za-z0-9._-]+) @ git\\+(?<packageName>https://[^@\"]+)@(?<currentValue>[^\"]+)\""],
-      "datasourceTemplate": "git-tags"
     }
   ],
   "packageRules": [
