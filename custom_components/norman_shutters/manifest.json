@@ -1,12 +1,21 @@
 {
   "domain": "norman_shutters",
   "name": "Norman Shutters",
-  "codeowners": ["@tomwilkie"],
+  "codeowners": [
+    "@tomwilkie"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/tomwilkie/ha-norman-shutters",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/tomwilkie/ha-norman-shutters/issues",
-  "requirements": ["pynormanshutters==0.1.4"],
+  "requirements": [
+    "pynormanshutters==0.1.4"
+  ],
   "version": "1.0.0",
-  "zeroconf": [{"type": "_http._tcp.local.", "name": "normanhub_*"}]
+  "zeroconf": [
+    {
+      "type": "_http._tcp.local.",
+      "name": "normanhub_*"
+    }
+  ]
 }
