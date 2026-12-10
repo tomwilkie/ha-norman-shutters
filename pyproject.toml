@@ -1,8 +1,3 @@
-[project]
-name = "ha-norman-shutters"
-version = "1.0.0"
-requires-python = ">=3.14"
-
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
