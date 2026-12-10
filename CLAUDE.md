@@ -18,21 +18,20 @@ release-please (`release.yml`) makes the releases. Don't bump `version` in `mani
 
 ## Deploying to Home Assistant
 
-After merging to `main`, install the latest version into the running HA instance via the MCP `update.install` service. You must pass the full (long) git SHA of the commit you want to install:
+Home Assistant gets releases, not commits: deploy after release-please has published one (see above), not straight after a merge. Install it through HACS with the MCP `update.install` service. With no `version`, it installs the entity's `latest_version`, the newest release:
 
 ```
 mcp__home-assistant__ha_call_service(
     domain="update",
     service="install",
     entity_id="update.norman_shutters_update",
-    data={"version": "<full-git-sha>"},
     wait=False,
 )
 ```
 
-The full SHA can be obtained with `git rev-parse HEAD` (or `git rev-parse <branch>`). The entity ID is `update.norman_shutters_update`. HA will need a restart after installation for the new integration code to take effect.
+To install a particular release, pass its tag as `data={"version": "v1.0.1"}`. Check the entity's `latest_version` first: HACS refreshes repository information periodically, and until it has seen the new release, `latest_version` still shows the previous one (or, before the first release, a commit SHA).
 
-Once installed, restart HA:
+HA needs a restart after installation for the new integration code to take effect:
 
 ```
 mcp__home-assistant__ha_call_service(
