@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", "helpers:pinGitHubActionDigests", "group:allNonMajor"],
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests", "group:allNonMajor", ":semanticCommits"],
   "minimumReleaseAge": "3 days",
   "schedule": ["* * * * 1,3,5"],
   "customManagers": [
@@ -23,6 +23,17 @@
       "description": "Home Assistant decides the Python version. Move to a new minor version by hand when Home Assistant does",
       "matchDepNames": ["python"],
       "allowedVersions": "<3.15"
+    },
+    {
+      "description": "Runtime dependencies: what Home Assistant installs from manifest.json, and the same pins in requirements_test.txt. Typed fix, so that merging one makes release-please release. Add any new manifest requirement here",
+      "matchDepNames": ["pynormanshutters"],
+      "semanticCommitType": "fix"
+    },
+    {
+      "description": "Batch runtime minor and patch updates in their own group, apart from the chore group, so a release is never hidden in it. Majors still arrive on their own",
+      "matchDepNames": ["pynormanshutters"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "runtime dependencies"
     }
   ]
 }
