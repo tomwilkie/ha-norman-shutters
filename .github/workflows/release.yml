@@ -1,27 +1,45 @@
 name: Release
 
+# release-please reads the Conventional Commits merged to main since the last release. When a
+# `fix` or `feat` has landed, it opens (or rebuilds on the new main) a single release pull
+# request that bumps `version` in manifest.json and adds to CHANGELOG.md, and turns on
+# auto-merge for it. When that pull request merges, the next run tags the merge commit
+# `v<version>` and publishes the GitHub release, which HACS offers as the update. This
+# workflow never pushes to main.
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
 
 permissions:
   contents: read
 
+# One run at a time, in order, never cancelled part-way through.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
 jobs:
-  release:
+  release-please:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-      - name: Check the tag matches the manifest version
-        run: |
-          manifest=$(jq -r .version custom_components/*/manifest.json)
-          if [ "v${manifest}" != "${GITHUB_REF_NAME}" ]; then
-            echo "::error::Tag ${GITHUB_REF_NAME} does not match manifest version ${manifest}"
-            exit 1
-          fi
-      - name: Create the GitHub release
+      # Act as the GitHub App rather than with GITHUB_TOKEN: GitHub starts no workflows for a
+      # pull request opened or pushed with GITHUB_TOKEN, so the release pull request would
+      # never get the required checks it needs to merge.
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        id: app-token
+        with:
+          app-id: ${{ vars.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+
+      - uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a  # v5.0.2
+        id: release
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Merge the release pull request once its checks pass
+        if: steps.release.outputs.prs_created == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "${GITHUB_REF_NAME}" --generate-notes --verify-tag
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ fromJSON(steps.release.outputs.pr).number }}
+        run: gh pr merge "$PR" --auto --squash
