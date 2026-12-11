@@ -35,7 +35,7 @@ jobs:
         with:
           version: "0.13.13"
           # renovate: datasource=python-version depName=python
-          python-version: "3.14.10"
+          python-version: "3.14.11"
           activate-environment: true
       - run: uv pip install -r requirements_test.txt
       - run: pytest
