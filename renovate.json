@@ -20,6 +20,11 @@
   ],
   "packageRules": [
     {
+      "description": "uv can only install a Python release once a uv release embeds it, usually a few days after python.org publishes it. Wait long enough for that uv release to clear its own cooldown, so both arrive in the same pull request",
+      "matchDepNames": ["python"],
+      "minimumReleaseAge": "10 days"
+    },
+    {
       "description": "Home Assistant decides the Python version. Move to a new minor version by hand when Home Assistant does",
       "matchDepNames": ["python"],
       "allowedVersions": "<3.15"
