@@ -1,6 +1,7 @@
 from ipaddress import IPv4Address
 from unittest.mock import MagicMock
 
+import pytest
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
@@ -11,7 +12,6 @@ from custom_components.norman_shutters.const import (
     CONF_HOST,
     CONF_MAC,
     CONF_SCAN_INTERVAL,
-    DEFAULT_SCAN_INTERVAL,
     DOMAIN,
 )
 
@@ -49,27 +49,33 @@ async def test_zeroconf_shows_confirm_form(hass: HomeAssistant, mock_login: Magi
     assert result["description_placeholders"] == {"host": "192.168.1.10"}
 
 
-async def test_zeroconf_confirm_creates_entry_with_mac(
-    hass: HomeAssistant, mock_login: MagicMock
+@pytest.mark.parametrize(
+    ("name", "data", "unique_id"),
+    [
+        pytest.param(
+            "NORMANHUB_9DDAA3._http._tcp.local.",
+            {CONF_HOST: "192.168.1.10", CONF_MAC: "805E4F9DDAA3"},
+            "805E4F9DDAA3",
+            id="mac-from-name",
+        ),
+        pytest.param(
+            "NORMANHUB_ZZZZZZ._http._tcp.local.",
+            {CONF_HOST: "192.168.1.10"},
+            "192.168.1.10",
+            id="suffix-not-hex",
+        ),
+    ],
+)
+async def test_zeroconf_confirm_creates_entry(
+    hass: HomeAssistant, mock_login: MagicMock, name: str, data: dict, unique_id: str
 ) -> None:
-    """Norman OUI + 6-char service name suffix reconstructs the full MAC."""
-    result = await _zeroconf(hass, "NORMANHUB_9DDAA3._http._tcp.local.")
+    """Norman OUI + the 6-character service name suffix makes the full MAC, else the IP is used."""
+    result = await _zeroconf(hass, name)
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["data"] == {CONF_HOST: "192.168.1.10", CONF_MAC: "805E4F9DDAA3"}
-    assert result["result"].unique_id == "805E4F9DDAA3"
-
-
-async def test_zeroconf_falls_back_to_ip_when_suffix_not_hex(
-    hass: HomeAssistant, mock_login: MagicMock
-) -> None:
-    result = await _zeroconf(hass, "NORMANHUB_ZZZZZZ._http._tcp.local.")
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
-
-    assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["data"] == {CONF_HOST: "192.168.1.10"}
-    assert result["result"].unique_id == "192.168.1.10"
+    assert result["data"] == data
+    assert result["result"].unique_id == unique_id
 
 
 async def test_zeroconf_already_configured_updates_host(hass: HomeAssistant) -> None:
@@ -133,17 +139,30 @@ async def test_user_step_success(hass: HomeAssistant, mock_login: MagicMock) -> 
 # ---------------------------------------------------------------------------
 
 
-async def test_options_flow_defaults_and_saves(
-    hass: HomeAssistant, init_integration: MockConfigEntry
+@pytest.mark.parametrize(
+    ("options", "default"),
+    [
+        pytest.param({}, 60, id="unset"),
+        pytest.param({CONF_SCAN_INTERVAL: 180}, 180, id="set"),
+    ],
+)
+async def test_options_flow_defaults_to_current_interval(
+    hass: HomeAssistant, init_integration: MockConfigEntry, options: dict, default: int
 ) -> None:
+    hass.config_entries.async_update_entry(init_integration, options=options)
+    await hass.async_block_till_done()
+
     result = await hass.config_entries.options.async_init(init_integration.entry_id)
 
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "init"
-    schema = result["data_schema"].schema
-    default = next(k for k in schema if k == CONF_SCAN_INTERVAL).default()
-    assert default == DEFAULT_SCAN_INTERVAL
+    assert result["data_schema"]({}) == {CONF_SCAN_INTERVAL: default}
 
+
+async def test_options_flow_saves_interval(
+    hass: HomeAssistant, init_integration: MockConfigEntry
+) -> None:
+    result = await hass.config_entries.options.async_init(init_integration.entry_id)
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {CONF_SCAN_INTERVAL: 120}
     )
@@ -151,15 +170,3 @@ async def test_options_flow_defaults_and_saves(
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert init_integration.options == {CONF_SCAN_INTERVAL: 120}
-
-
-async def test_options_flow_uses_existing_interval(
-    hass: HomeAssistant, init_integration: MockConfigEntry
-) -> None:
-    hass.config_entries.async_update_entry(init_integration, options={CONF_SCAN_INTERVAL: 180})
-    await hass.async_block_till_done()
-
-    result = await hass.config_entries.options.async_init(init_integration.entry_id)
-    schema = result["data_schema"].schema
-
-    assert next(k for k in schema if k == CONF_SCAN_INTERVAL).default() == 180

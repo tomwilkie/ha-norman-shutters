@@ -84,8 +84,6 @@ class NormanHubCover(NormanHubEntity, CoverEntity):
 
     @property
     def is_closed(self) -> bool | None:
-        if not self.coordinator.data:
-            return None
         positions = [w.get("position") for w in self.coordinator.data.values()]
         if any(p is None for p in positions):
             return None
