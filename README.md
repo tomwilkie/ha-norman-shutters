@@ -1,5 +1,7 @@
 # Norman Shutters for Home Assistant
 
+[![CI](https://github.com/tomwilkie/ha-norman-shutters/actions/workflows/ci.yml/badge.svg)](https://github.com/tomwilkie/ha-norman-shutters/actions/workflows/ci.yml) [![Coverage](https://codecov.io/gh/tomwilkie/ha-norman-shutters/graph/badge.svg)](https://codecov.io/gh/tomwilkie/ha-norman-shutters)
+
 Custom Home Assistant integration for [Norman PerfectTilt](https://normanusa.com/) motorized plantation shutters, installable via HACS.
 
 ## Features
@@ -10,6 +12,8 @@ Custom Home Assistant integration for [Norman PerfectTilt](https://normanusa.com
 - Local polling every 30 seconds; no cloud dependency
 
 ## Installation
+
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=tomwilkie&repository=ha-norman-shutters&category=integration)
 
 ### HACS (recommended)
 

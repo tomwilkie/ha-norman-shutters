@@ -3,8 +3,26 @@ testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 # Let Home Assistant install its httpx alias before respx is imported.
-addopts = "-p no:respx"
+# --cov makes plain `pytest` measure coverage, and check the floor below, locally and in CI.
+# coverage.xml is the report CI uploads to Codecov.
+addopts = "-p no:respx --cov --cov-report=term-missing --cov-report=xml"
 pythonpath = ["."]
+
+[tool.coverage.run]
+branch = true
+# Measure all of the integration's own code. tests/ is left out because it is the test suite,
+# not code under test. The repo has no generated Python files, and its only script,
+# start-local.sh, is shell, which coverage.py can't measure.
+source = ["custom_components"]
+
+[tool.coverage.report]
+# The floor: measured coverage rounded down to a whole percent. Raise it when coverage rises;
+# never lower it to make a build pass.
+fail_under = 97
+show_missing = true
+# Compare against the floor at two decimal places. With the default of 0, 97.83% rounds up and
+# a floor of 98 would pass.
+precision = 2
 
 [tool.ruff]
 target-version = "py314"

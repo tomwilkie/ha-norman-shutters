@@ -29,6 +29,10 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Lets codecov-action upload with an OIDC token instead of a stored secret.
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
@@ -38,4 +42,11 @@ jobs:
           python-version: "3.14.10"
           activate-environment: true
       - run: uv pip install -r requirements_test.txt
+      # Coverage settings and the floor are in pyproject.toml; this writes coverage.xml.
       - run: pytest
+      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5  # v7.1.1
+        with:
+          use_oidc: true
+          files: coverage.xml
+          # The floor in pyproject.toml is the gate, and Codecov may not be set up yet.
+          fail_ci_if_error: false

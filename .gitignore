@@ -10,3 +10,7 @@ dist/
 ha-config/
 .mcp.json
 .claude
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
