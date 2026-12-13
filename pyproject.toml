@@ -20,6 +20,9 @@ source = ["custom_components"]
 # never lower it to make a build pass.
 fail_under = 97
 show_missing = true
+# Compare against the floor at two decimal places. With the default of 0, 97.83% rounds up and
+# a floor of 98 would pass.
+precision = 2
 
 [tool.ruff]
 target-version = "py314"
