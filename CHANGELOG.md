@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1](https://github.com/tomwilkie/ha-norman-shutters/compare/v1.0.0...v1.0.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **deps:** update dependency pynormanshutters to v0.1.6 ([#44](https://github.com/tomwilkie/ha-norman-shutters/issues/44)) ([501b394](https://github.com/tomwilkie/ha-norman-shutters/commit/501b394fab0e9207e9bec9e316d33adae0977d2c))
+
 ## [1.0.0](https://github.com/tomwilkie/ha-norman-shutters/compare/v1.0.0...v1.0.0) (2026-12-10)
 
 

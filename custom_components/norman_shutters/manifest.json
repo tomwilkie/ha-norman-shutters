@@ -11,7 +11,7 @@
   "requirements": [
     "pynormanshutters==0.1.6"
   ],
-  "version": "1.0.0",
+  "version": "1.0.1",
   "zeroconf": [
     {
       "type": "_http._tcp.local.",
