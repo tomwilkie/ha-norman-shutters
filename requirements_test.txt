@@ -1,6 +1,4 @@
-# Keep homeassistant and pytest-homeassistant on the same version.
-homeassistant==2026.12.2
-pytest-homeassistant==2026.12.2
 pynormanshutters==0.1.6
 pytest-cov==7.1.0
+pytest-homeassistant[bluetooth]==2026.12.2
 ruff==0.17.7

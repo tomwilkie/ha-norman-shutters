@@ -31,6 +31,11 @@ WINDOW_A = {
 WINDOW_B = {**WINDOW_A, "Id": 52281, "Name": "Left Window 1", "position": 100}
 
 
+@pytest.fixture(autouse=True)
+def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
+    """Load integrations from custom_components/."""
+
+
 def window_info(*windows: dict) -> dict:
     """A getWindowInfo response listing the given windows."""
     return {"totalWindow": len(windows), "windows": [dict(w) for w in windows]}
