@@ -2,10 +2,10 @@
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-# Let Home Assistant install its httpx alias before respx is imported.
 # --cov makes plain `pytest` measure coverage, and check the floor below, locally and in CI.
 # coverage.xml is the report CI uploads to Codecov.
-addopts = "-p no:respx --cov --cov-report=term-missing --cov-report=xml"
+addopts = "--cov --cov-report=term-missing --cov-report=xml"
+# The repo root goes on sys.path, so Home Assistant's loader finds custom_components/.
 pythonpath = ["."]
 
 [tool.coverage.run]
